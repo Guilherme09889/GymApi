@@ -56,31 +56,63 @@ public class PessoasEntity {
     }
 
     public void setCpf(String cpf){
-        if(cpf == null || cpf.length() != 11){
+        if(cpf == null || !cpf.matches("\\d{11}")){
             throw new IllegalArgumentException("CPF inválido");
         }
         this.cpf = cpf;
     }
 
     public void setNome(String nome) {
-        if (nome == null || nome.length() > 100 || nome.trim().isEmpty()) {
+        if (nome == null || nome.trim().isEmpty() || nome.length() > 100) {
             throw new IllegalArgumentException("Nome inválido");
         }
         this.nome = nome;
     }
 
+    public void setAtivo(boolean ativo) {
+        this.ativo = ativo;
+    }
+
+    public void setData_Nascimento(LocalDate data_Nascimento) {
+        if (data_Nascimento == null || data_Nascimento.isAfter(LocalDate.now())) {
+            throw new IllegalArgumentException("Data de nascimento inválida");
+        }
+        this.data_Nascimento = data_Nascimento;
+    }
+
     public void setTelefone(String telefone) {
-        if (telefone != null && telefone.length() > 15) {
+        if (telefone != null && !telefone.matches("\\d{10,15}")) {
             throw new IllegalArgumentException("Telefone inválido");
         }
         this.telefone = telefone;
     }
 
     public void setEmail(String email) {
-        if (email != null && email.length() > 100) {
+        if (email != null && (email.length() > 100 || !email.matches("^[\\w.+-]+@[\\w-]+\\.[\\w.-]+$"))) {
             throw new IllegalArgumentException("Email inválido");
         }
         this.email = email;
+    }
+
+    public void setEndereco(EnderecosEntity endereco) {
+        if (endereco == null) {
+            throw new IllegalArgumentException("Endereço inválido");
+        }
+        this.endereco = endereco;
+    }
+
+    public void setData_Cadastro(LocalDateTime data_Cadastro) {
+        if (data_Cadastro == null || data_Cadastro.isAfter(LocalDateTime.now())) {
+            throw new IllegalArgumentException("Data de cadastro inválida");
+        }
+        this.data_Cadastro = data_Cadastro;
+    }
+
+    public void setData_Atualizacao(LocalDateTime data_Atualizacao) {
+        if (data_Atualizacao != null && data_Atualizacao.isAfter(LocalDateTime.now())) {
+            throw new IllegalArgumentException("Data de atualização inválida");
+        }
+        this.data_Atualizacao = data_Atualizacao;
     }
 
     public String getCpf() {
