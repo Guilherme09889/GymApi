@@ -26,7 +26,7 @@ public class PessoasEntity {
     @Column
     private String email;
 
-    @OneToOne
+    @OneToOne(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @JoinColumn(name = "endereco_id", referencedColumnName = "id")
     private EnderecosEntity endereco;
 

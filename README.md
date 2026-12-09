@@ -9,7 +9,7 @@ docker-compose up -d
 Acessando o banco de dados:
 
 ```bash
-docker exec -it gymapi_db_1 psql -U postgres
+docker exec -it academia_postgres psql -U user -d academia
 ```
 
 
