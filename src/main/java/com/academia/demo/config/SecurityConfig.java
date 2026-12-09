@@ -14,7 +14,7 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         return http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.POST, "/enderecos").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/funcionarios").permitAll()
                 )
                 .httpBasic(Customizer.withDefaults()) // Define como o usuario prova quem é
                 .csrf(csrf -> csrf.disable())
