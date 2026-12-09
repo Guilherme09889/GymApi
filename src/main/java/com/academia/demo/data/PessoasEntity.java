@@ -1,7 +1,6 @@
 package com.academia.demo.data;
 
 import jakarta.persistence.*;
-import org.springframework.data.annotation.Id;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -10,7 +9,6 @@ import java.time.LocalDateTime;
 public class PessoasEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private String cpf;
 
     @Column(nullable = false, length = 100)
@@ -44,12 +42,13 @@ public class PessoasEntity {
                          LocalDateTime data_Atualizacao) {
         setCpf(cpf);
         setNome(nome);
-        this.ativo = ativo;
-        this.data_Nascimento = data_Nascimento;
+        setAtivo(ativo);
+        setData_Nascimento(data_Nascimento);
         setTelefone(telefone);
         setEmail(email);
-        this.endereco = endereco;
-        this.data_Atualizacao = data_Atualizacao;
+        setEndereco(endereco);
+        setData_Cadastro(LocalDateTime.now());
+        setData_Atualizacao(data_Atualizacao);
     }
 
     public PessoasEntity() {
