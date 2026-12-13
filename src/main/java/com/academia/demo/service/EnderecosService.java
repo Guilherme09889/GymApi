@@ -23,4 +23,18 @@ public class EnderecosService {
 
     }
 
+    public EnderecosDtos paraDto(EnderecosEntity entity){
+
+        return new EnderecosDtos(
+                entity.getCep(),
+                entity.getLogradouro(),
+                entity.getNumero(),
+                entity.getComplemento(),
+                entity.getBairro(),
+                entity.getCidade(),
+                entity.getEstado()
+        );
+
+    }
+
 }

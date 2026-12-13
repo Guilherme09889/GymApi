@@ -118,6 +118,10 @@ public class PessoasEntity {
         this.data_Atualizacao = data_Atualizacao;
     }
 
+    public Integer getId() {
+        return id;
+    }
+
     public String getCpf() {
         return cpf;
     }

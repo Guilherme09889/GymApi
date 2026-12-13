@@ -17,6 +17,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/funcionarios").permitAll()
                         .requestMatchers(HttpMethod.PATCH, "/funcionarios/{id}").permitAll()
                         .requestMatchers(HttpMethod.DELETE, "/funcionarios/{id}").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/funcionarios").permitAll()
                 )
                 .httpBasic(Customizer.withDefaults()) // Define como o usuario prova quem é
                 .csrf(csrf -> csrf.disable())

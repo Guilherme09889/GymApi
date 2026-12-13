@@ -1,17 +1,25 @@
 package com.academia.demo.service;
 
+import com.academia.demo.DTOS.PaginaDto;
 import com.academia.demo.DTOS.funcionários.CriarFuncionario;
+import com.academia.demo.DTOS.funcionários.FuncionarioDto;
 import com.academia.demo.DTOS.funcionários.PatchFuncionarios;
 import com.academia.demo.data.EnderecosEntity;
 import com.academia.demo.data.FuncionarioEntity;
 import com.academia.demo.repository.FuncionárioRepository;
 import com.academia.demo.utils.PessoasUtils;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import javax.sound.midi.Patch;
+import java.util.Set;
 
 @Service
 public class FuncionarioService {
+
+    private static final Set<String> CAMPOS_ORDENAVEIS = Set.of(
+            "nome", "cargo", "cpf", "ativo", "data_Nascimento", "data_Cadastro", "data_Atualizacao"
+    );
 
     private final FuncionárioRepository funcionarioRepository;
     private final EnderecosService endServ;
@@ -97,6 +105,44 @@ public class FuncionarioService {
         funcionarioRepository.delete(funcionario);
 
         return "Funcionário excluído com sucesso!";
+
+    }
+
+    public PaginaDto<FuncionarioDto> listar(Pageable pageable){
+
+        validarOrdenacao(pageable);
+
+        Page<FuncionarioDto> pagina = funcionarioRepository.findAll(pageable).map(this::paraDto);
+
+        return PaginaDto.de(pagina);
+
+    }
+
+    private void validarOrdenacao(Pageable pageable){
+
+        pageable.getSort().forEach(order -> {
+            if (!CAMPOS_ORDENAVEIS.contains(order.getProperty())) {
+                throw new IllegalArgumentException("Campo de ordenação inválido: " + order.getProperty());
+            }
+        });
+
+    }
+
+    private FuncionarioDto paraDto(FuncionarioEntity funcionario){
+
+        return new FuncionarioDto(
+                funcionario.getId(),
+                funcionario.getCpf(),
+                funcionario.getNome(),
+                funcionario.isAtivo(),
+                funcionario.getData_Nascimento(),
+                funcionario.getTelefone(),
+                funcionario.getEmail(),
+                endServ.paraDto(funcionario.getEndereco()),
+                funcionario.getCargo(),
+                funcionario.getData_Cadastro(),
+                funcionario.getData_Atualizacao()
+        );
 
     }
 
