@@ -5,6 +5,7 @@ import com.academia.demo.DTOS.funcionários.PatchFuncionarios;
 import com.academia.demo.data.EnderecosEntity;
 import com.academia.demo.data.FuncionarioEntity;
 import com.academia.demo.repository.FuncionárioRepository;
+import com.academia.demo.utils.PessoasUtils;
 import org.springframework.stereotype.Service;
 
 import javax.sound.midi.Patch;
@@ -22,9 +23,7 @@ public class FuncionarioService {
 
     public String criar(CriarFuncionario dto){
 
-        if(funcionarioRepository.findByCpf(dto.cpf()).isPresent()){
-            throw new IllegalArgumentException("CPF já cadastrado");
-        }
+        PessoasUtils.validarCpfUnico(funcionarioRepository.findByCpf(dto.cpf()));
 
         EnderecosEntity endereco = endServ.construir(dto.endereco());
 
@@ -55,7 +54,8 @@ public class FuncionarioService {
         FuncionarioEntity funcionario = funcionarioRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Funcionário não encontrado"));
 
-        if(dto.cpf() != null){
+        if(dto.cpf() != null && !dto.cpf().equals(funcionario.getCpf())){
+            PessoasUtils.validarCpfUnico(funcionarioRepository.findByCpf(dto.cpf()));
             funcionario.setCpf(dto.cpf());
         }
 
