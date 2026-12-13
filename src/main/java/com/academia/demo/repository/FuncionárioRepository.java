@@ -3,5 +3,8 @@ package com.academia.demo.repository;
 import com.academia.demo.data.FuncionarioEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface FuncionárioRepository extends JpaRepository<FuncionarioEntity, String> {
+import java.util.Optional;
+
+public interface FuncionárioRepository extends JpaRepository<FuncionarioEntity, Integer> {
+    Optional<FuncionarioEntity> findByCpf(String cpf);
 }

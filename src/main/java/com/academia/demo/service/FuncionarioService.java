@@ -1,10 +1,13 @@
 package com.academia.demo.service;
 
 import com.academia.demo.DTOS.funcionários.CriarFuncionario;
+import com.academia.demo.DTOS.funcionários.PatchFuncionarios;
 import com.academia.demo.data.EnderecosEntity;
 import com.academia.demo.data.FuncionarioEntity;
 import com.academia.demo.repository.FuncionárioRepository;
 import org.springframework.stereotype.Service;
+
+import javax.sound.midi.Patch;
 
 @Service
 public class FuncionarioService {
@@ -18,6 +21,10 @@ public class FuncionarioService {
     }
 
     public String criar(CriarFuncionario dto){
+
+        if(funcionarioRepository.findByCpf(dto.cpf()).isPresent()){
+            throw new IllegalArgumentException("CPF já cadastrado");
+        }
 
         EnderecosEntity endereco = endServ.construir(dto.endereco());
 
@@ -36,6 +43,49 @@ public class FuncionarioService {
         funcionarioRepository.save(funcionario);
 
         return "Funcionário criado com sucesso!";
+
+    }
+
+    public String modificar(Integer id, PatchFuncionarios dto){
+
+        if (dto.isEmpty()) {
+            throw new IllegalArgumentException("Nenhum campo informado para atualização");
+        }
+
+        FuncionarioEntity funcionario = funcionarioRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Funcionário não encontrado"));
+
+        if(dto.cpf() != null){
+            funcionario.setCpf(dto.cpf());
+        }
+
+        if(dto.nome() != null){
+            funcionario.setNome(dto.nome());
+        }
+
+        if(dto.ativo() != null){
+            funcionario.setAtivo(dto.ativo());
+        }
+
+        if(dto.data_Nascimento() != null){
+            funcionario.setData_Nascimento(java.time.LocalDate.parse(dto.data_Nascimento()));
+        }
+
+        if(dto.telefone() != null){
+            funcionario.setTelefone(dto.telefone());
+        }
+
+        if(dto.email() != null){
+            funcionario.setEmail(dto.email());
+        }
+
+        if(dto.cargo() != null){
+            funcionario.setCargo(dto.cargo());
+        }
+
+        funcionarioRepository.save(funcionario);
+
+        return "Funcionário modificado com sucesso!";
 
     }
 

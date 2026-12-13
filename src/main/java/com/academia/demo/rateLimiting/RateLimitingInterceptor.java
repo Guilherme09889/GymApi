@@ -28,13 +28,14 @@ public class RateLimitingInterceptor implements HandlerInterceptor {
             throws IOException {
 
 
-        if (!"POST".equalsIgnoreCase(request.getMethod())) {
+        String metodo = request.getMethod();
+        if (!"POST".equalsIgnoreCase(metodo) && !"PATCH".equalsIgnoreCase(metodo)) {
             return true;
         }
 
-        String ip = request.getRemoteAddr();
+        String chave = request.getRemoteAddr() + ":" + metodo.toUpperCase();
 
-        Bucket bucket = buckets.computeIfAbsent(ip, key -> criarNovoBucket());
+        Bucket bucket = buckets.computeIfAbsent(chave, key -> criarNovoBucket());
 
 
         if (bucket.tryConsume(1)) {

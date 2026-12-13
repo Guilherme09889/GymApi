@@ -9,6 +9,10 @@ import java.time.LocalDateTime;
 public class PessoasEntity {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    @Column(nullable = false, unique = true, length = 11)
     private String cpf;
 
     @Column(nullable = false, length = 100)
