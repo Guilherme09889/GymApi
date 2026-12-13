@@ -29,7 +29,7 @@ public class RateLimitingInterceptor implements HandlerInterceptor {
 
 
         String metodo = request.getMethod();
-        if (!"POST".equalsIgnoreCase(metodo) && !"PATCH".equalsIgnoreCase(metodo)) {
+        if (!"POST".equalsIgnoreCase(metodo) && !"PATCH".equalsIgnoreCase(metodo) && !"DELETE".equalsIgnoreCase(metodo)) {
             return true;
         }
 

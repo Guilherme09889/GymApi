@@ -89,4 +89,15 @@ public class FuncionarioService {
 
     }
 
+    public String excluir(Integer id){
+
+        FuncionarioEntity funcionario = funcionarioRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Funcionário não encontrado"));
+
+        funcionarioRepository.delete(funcionario);
+
+        return "Funcionário excluído com sucesso!";
+
+    }
+
 }
