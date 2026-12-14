@@ -5,19 +5,24 @@ import jakarta.persistence.Entity;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.Year;
 
 @Entity
-public class FuncionarioEntity extends PessoasEntity {
+public class FuncionarioEntity extends PessoasEntity{
+
+    @Column(nullable = false, unique = true)
+    private String matricula;
 
     @Column(nullable = false)
     private String cargo;
 
     public FuncionarioEntity(String cpf, String nome, boolean ativo, LocalDate data_Nascimento,
                              String telefone, String email, EnderecosEntity endereco,
-                             LocalDateTime data_Atualizacao, String cargo)
+                             LocalDateTime data_Atualizacao, String cargo, Integer numeroSequencial)
     {
         super(cpf, nome, ativo, data_Nascimento, telefone, email, endereco, data_Atualizacao);
         setCargo(cargo);
+        setMatricula(numeroSequencial);
     }
 
     public FuncionarioEntity() {
@@ -32,5 +37,16 @@ public class FuncionarioEntity extends PessoasEntity {
             throw new IllegalArgumentException("Cargo inválido");
         }
         this.cargo = cargo;
+    }
+
+    public String getMatricula() {
+        return matricula;
+    }
+
+    public void setMatricula(Integer numeroSequencial) {
+        if (numeroSequencial == null || numeroSequencial <= 0) {
+            throw new IllegalArgumentException("Número sequencial de matrícula inválido");
+        }
+        this.matricula = "F" + Year.now() + "-" + String.format("%04d", numeroSequencial);
     }
 }

@@ -29,7 +29,7 @@ Como rodar teste unitário:
 | `size` | quantidade de itens por página (máximo 100) | `10` | `size=20` |
 | `sort` | campo e direção de ordenação | `nome,asc` | `sort=cargo,desc` |
 
-Campos aceitos em `sort`: `nome`, `cargo`, `cpf`, `ativo`, `data_Nascimento`, `data_Cadastro`, `data_Atualizacao`. Qualquer outro campo retorna `400 Bad Request`.
+Campos aceitos em `sort`: `id`, `nome`, `cargo`, `cpf`, `ativo`, `data_Nascimento`, `data_Cadastro`, `data_Atualizacao`. Qualquer outro campo retorna `400 Bad Request`.
 
 Exemplos:
 
@@ -80,3 +80,104 @@ Resposta (`200 OK`):
   "totalPaginas": 1
 }
 ```
+
+## Criar funcionário (`POST`)
+
+`POST /funcionarios` cria um novo funcionário. Corpo básico (campos de `CriarFuncionario`):
+
+```json
+{
+  "cpf": "12345678900",
+  "nome": "Maria Silva",
+  "ativo": true,
+  "data_Nascimento": "1990-05-10",
+  "telefone": "11999998888",
+  "email": "maria@exemplo.com",
+  "endereco": {
+    "cep": "01310100",
+    "logradouro": "Av. Paulista",
+    "numero": "1000",
+    "complemento": "",
+    "bairro": "Bela Vista",
+    "cidade": "São Paulo",
+    "estado": "SP"
+  },
+  "cargo": "Instrutora"
+}
+```
+
+```bash
+curl -X POST http://localhost:8080/funcionarios \
+  -H "Content-Type: application/json" \
+  -d '{
+    "cpf": "12345678900",
+    "nome": "Maria Silva",
+    "ativo": true,
+    "data_Nascimento": "1990-05-10",
+    "telefone": "11999998888",
+    "email": "maria@exemplo.com",
+    "endereco": {
+      "cep": "01310100",
+      "logradouro": "Av. Paulista",
+      "numero": "1000",
+      "complemento": "",
+      "bairro": "Bela Vista",
+      "cidade": "São Paulo",
+      "estado": "SP"
+    },
+    "cargo": "Instrutora"
+  }'
+```
+
+Resposta esperada: `201 Created`. Se o CPF já existir, retorna `409 Conflict`.
+
+> Sujeito a rate limiting: no máximo 5 requisições por minuto por IP (veja seção abaixo).
+
+## Atualizar funcionário (`PATCH`)
+
+`PATCH /funcionarios/{id}` atualiza parcialmente um funcionário existente — envie apenas os campos que deseja alterar (campos de `PatchFuncionarios`, todos opcionais):
+
+```json
+{
+  "nome": "Maria Silva Atualizada",
+  "cargo": "Instrutora Sênior"
+}
+```
+
+```bash
+curl -X PATCH http://localhost:8080/funcionarios/1 \
+  -H "Content-Type: application/json" \
+  -d '{
+    "nome": "Maria Silva Atualizada",
+    "cargo": "Instrutora Sênior"
+  }'
+```
+
+Resposta esperada: `200 OK` com os dados atualizados. Corpo vazio (`{}`) ou `id` inexistente retornam `400 Bad Request`.
+
+> Sujeito a rate limiting: no máximo 5 requisições por minuto por IP.
+
+## Excluir funcionário (`DELETE`)
+
+`DELETE /funcionarios/{id}` remove um funcionário pelo `id`:
+
+```bash
+curl -X DELETE http://localhost:8080/funcionarios/1
+```
+
+Não precisa de corpo. Resposta esperada: `200 OK`. `id` inexistente retorna `400 Bad Request`.
+
+> Sujeito a rate limiting: no máximo 5 requisições por minuto por IP.
+
+## Rate limiting
+
+As rotas de `/funcionarios/**` são protegidas por um interceptor (`RateLimitingInterceptor`) baseado em [Bucket4j](https://github.com/bucket4j/bucket4j), com um balde (bucket) por combinação de IP + método HTTP:
+
+| Método | Limite |
+|---|---|
+| `GET` | 30 requisições/minuto |
+| `POST` | 5 requisições/minuto |
+| `PATCH` | 5 requisições/minuto |
+| `DELETE` | 5 requisições/minuto |
+
+Ao estourar o limite, a resposta é `429 Too Many Requests` com o corpo `Muitas requisições. Tente novamente em alguns instantes.`

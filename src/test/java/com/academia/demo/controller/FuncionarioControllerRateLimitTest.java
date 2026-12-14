@@ -16,6 +16,8 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -75,6 +77,32 @@ class FuncionarioControllerRateLimitTest {
         mockMvc.perform(patch("/funcionarios/1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
+                .andExpect(status().isTooManyRequests());
+    }
+
+    @Test
+    void bloqueiaRequisicoesDeleteAposExcederOLimite() throws Exception {
+        when(funcionarioService.excluir(any())).thenReturn("ok");
+
+        for (int i = 0; i < 5; i++) {
+            mockMvc.perform(delete("/funcionarios/1"))
+                    .andExpect(status().isOk());
+        }
+
+        mockMvc.perform(delete("/funcionarios/1"))
+                .andExpect(status().isTooManyRequests());
+    }
+
+    @Test
+    void bloqueiaRequisicoesGetAposExcederOLimite() throws Exception {
+        when(funcionarioService.listar(any())).thenReturn(null);
+
+        for (int i = 0; i < 30; i++) {
+            mockMvc.perform(get("/funcionarios"))
+                    .andExpect(status().isOk());
+        }
+
+        mockMvc.perform(get("/funcionarios"))
                 .andExpect(status().isTooManyRequests());
     }
 }

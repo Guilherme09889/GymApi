@@ -7,4 +7,7 @@ import java.util.Optional;
 
 public interface FuncionárioRepository extends JpaRepository<FuncionarioEntity, Integer> {
     Optional<FuncionarioEntity> findByCpf(String cpf);
+    Optional<FuncionarioEntity> findByTelefone(String telefone);
+    Optional<FuncionarioEntity> findByEmail(String email);
+    Optional<FuncionarioEntity> findTopByMatriculaStartingWithOrderByMatriculaDesc(String prefixo);
 }

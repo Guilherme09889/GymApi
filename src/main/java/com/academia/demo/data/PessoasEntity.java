@@ -24,7 +24,7 @@ public class PessoasEntity {
     @Column(name = "data_nascimento", nullable = false)
     private LocalDate data_Nascimento;
 
-    @Column
+    @Column(unique = true)
     private String telefone;
 
     @Column

@@ -18,7 +18,7 @@ import java.util.Set;
 public class FuncionarioService {
 
     private static final Set<String> CAMPOS_ORDENAVEIS = Set.of(
-            "nome", "cargo", "cpf", "ativo", "data_Nascimento", "data_Cadastro", "data_Atualizacao"
+            "id", "nome", "cargo", "cpf", "ativo", "data_Nascimento", "data_Cadastro", "data_Atualizacao"
     );
 
     private final FuncionárioRepository funcionarioRepository;
@@ -32,6 +32,8 @@ public class FuncionarioService {
     public String criar(CriarFuncionario dto){
 
         PessoasUtils.validarCpfUnico(funcionarioRepository.findByCpf(dto.cpf()));
+        PessoasUtils.validarTelefoneUnico(funcionarioRepository.findByTelefone(dto.telefone()));
+        PessoasUtils.validarEmailUnico(funcionarioRepository.findByEmail(dto.email()));
 
         EnderecosEntity endereco = endServ.construir(dto.endereco());
 
@@ -44,7 +46,8 @@ public class FuncionarioService {
                 dto.email(),
                 endereco,
                 java.time.LocalDateTime.now(),
-                dto.cargo()
+                dto.cargo(),
+                proximoNumeroSequencial()
         );
 
         funcionarioRepository.save(funcionario);
@@ -79,11 +82,13 @@ public class FuncionarioService {
             funcionario.setData_Nascimento(java.time.LocalDate.parse(dto.data_Nascimento()));
         }
 
-        if(dto.telefone() != null){
+        if(dto.telefone() != null && !dto.telefone().equals(funcionario.getTelefone())){
+            PessoasUtils.validarTelefoneUnico(funcionarioRepository.findByTelefone(dto.telefone()));
             funcionario.setTelefone(dto.telefone());
         }
 
-        if(dto.email() != null){
+        if(dto.email() != null && !dto.email().equals(funcionario.getEmail())){
+            PessoasUtils.validarEmailUnico(funcionarioRepository.findByEmail(dto.email()));
             funcionario.setEmail(dto.email());
         }
 
@@ -115,6 +120,17 @@ public class FuncionarioService {
         Page<FuncionarioDto> pagina = funcionarioRepository.findAll(pageable).map(this::paraDto);
 
         return PaginaDto.de(pagina);
+
+    }
+
+    private Integer proximoNumeroSequencial(){
+
+        String prefixo = "F" + java.time.Year.now() + "-";
+
+        return funcionarioRepository
+                .findTopByMatriculaStartingWithOrderByMatriculaDesc(prefixo)
+                .map(f -> Integer.parseInt(f.getMatricula().substring(prefixo.length())) + 1)
+                .orElse(1);
 
     }
 

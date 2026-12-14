@@ -9,4 +9,16 @@ public class PessoasUtils {
             throw new IllegalArgumentException("CPF já cadastrado");
         }
     }
+
+    public static void validarTelefoneUnico(Optional<?> x){
+        if(x.isPresent()){
+            throw new IllegalArgumentException("Telefone já cadastrado");
+        }
+    }
+
+    public static void validarEmailUnico(Optional<?> x){
+        if(x.isPresent()){
+            throw new IllegalArgumentException("Email já cadastrado");
+        }
+    }
 }

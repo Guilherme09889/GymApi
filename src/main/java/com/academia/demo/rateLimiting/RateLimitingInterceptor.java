@@ -18,8 +18,10 @@ public class RateLimitingInterceptor implements HandlerInterceptor {
 
     private final Map<String, Bucket> buckets = new ConcurrentHashMap<>();
 
-    private Bucket criarNovoBucket() {
-        Bandwidth limite = Bandwidth.classic(5, Refill.greedy(5, Duration.ofMinutes(1)));
+    private Bucket criarNovoBucket(String metodo) {
+        Bandwidth limite = "GET".equalsIgnoreCase(metodo)
+                ? Bandwidth.classic(30, Refill.greedy(30, Duration.ofMinutes(1)))
+                : Bandwidth.classic(5, Refill.greedy(5, Duration.ofMinutes(1)));
         return Bucket.builder().addLimit(limite).build();
     }
 
@@ -29,13 +31,14 @@ public class RateLimitingInterceptor implements HandlerInterceptor {
 
 
         String metodo = request.getMethod();
-        if (!"POST".equalsIgnoreCase(metodo) && !"PATCH".equalsIgnoreCase(metodo) && !"DELETE".equalsIgnoreCase(metodo)) {
+        if (!"POST".equalsIgnoreCase(metodo) && !"PATCH".equalsIgnoreCase(metodo)
+                && !"DELETE".equalsIgnoreCase(metodo) && !"GET".equalsIgnoreCase(metodo)) {
             return true;
         }
 
         String chave = request.getRemoteAddr() + ":" + metodo.toUpperCase();
 
-        Bucket bucket = buckets.computeIfAbsent(chave, key -> criarNovoBucket());
+        Bucket bucket = buckets.computeIfAbsent(chave, key -> criarNovoBucket(metodo));
 
 
         if (bucket.tryConsume(1)) {
