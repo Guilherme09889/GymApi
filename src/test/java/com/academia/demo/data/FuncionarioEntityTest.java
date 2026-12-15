@@ -67,7 +67,7 @@ class FuncionarioEntityTest {
 
         FuncionarioEntity funcionario = new FuncionarioEntity(
                 "12345678901", "Maria da Silva", true, dataNascimento,
-                "11999999999", "maria.silva@exemplo.com", endereco, null, "Analista", 1);
+                "11999999999", "maria.silva@exemplo.com", "senha123", Role.ADMIN, endereco, null, "Analista", 1);
 
         assertEquals("12345678901", funcionario.getCpf());
         assertEquals("Maria da Silva", funcionario.getNome());
@@ -75,6 +75,8 @@ class FuncionarioEntityTest {
         assertEquals(dataNascimento, funcionario.getData_Nascimento());
         assertEquals("11999999999", funcionario.getTelefone());
         assertEquals("maria.silva@exemplo.com", funcionario.getEmail());
+        assertEquals("senha123", funcionario.getSenha());
+        assertEquals(Role.ADMIN, funcionario.getRole());
         assertEquals(endereco, funcionario.getEndereco());
         assertNotNull(funcionario.getData_Cadastro());
         assertNull(funcionario.getData_Atualizacao());
@@ -90,7 +92,7 @@ class FuncionarioEntityTest {
 
         assertThrows(IllegalArgumentException.class, () -> new FuncionarioEntity(
                 "12345678901", "Maria da Silva", true, dataNascimento,
-                "11999999999", "maria.silva@exemplo.com", endereco, null, "", 1));
+                "11999999999", "maria.silva@exemplo.com", "senha123", Role.ADMIN, endereco, null, "", 1));
     }
 
     @Test
@@ -101,7 +103,7 @@ class FuncionarioEntityTest {
 
         assertThrows(IllegalArgumentException.class, () -> new FuncionarioEntity(
                 "cpf-invalido", "Maria da Silva", true, dataNascimento,
-                "11999999999", "maria.silva@exemplo.com", endereco, null, "Analista", 1));
+                "11999999999", "maria.silva@exemplo.com", "senha123", Role.ADMIN, endereco, null, "Analista", 1));
     }
 
     @Test
@@ -111,6 +113,6 @@ class FuncionarioEntityTest {
 
         assertThrows(IllegalArgumentException.class, () -> new FuncionarioEntity(
                 "12345678901", "Maria da Silva", true, dataNascimento,
-                "11999999999", "maria.silva@exemplo.com", null, null, "Analista", 1));
+                "11999999999", "maria.silva@exemplo.com", "senha123", Role.ADMIN, null, null, "Analista", 1));
     }
 }

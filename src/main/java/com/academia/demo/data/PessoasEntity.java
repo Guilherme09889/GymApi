@@ -1,12 +1,17 @@
 package com.academia.demo.data;
 
 import jakarta.persistence.*;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.List;
 
 @MappedSuperclass
-public class PessoasEntity {
+public class PessoasEntity implements UserDetails {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -30,6 +35,13 @@ public class PessoasEntity {
     @Column
     private String email;
 
+    @Column(nullable = false, unique = true)
+    private String senha;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Role role;
+
     @OneToOne(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @JoinColumn(name = "endereco_id", referencedColumnName = "id")
     private EnderecosEntity endereco;
@@ -42,7 +54,7 @@ public class PessoasEntity {
 
 
     public PessoasEntity(String cpf, String nome, boolean ativo, LocalDate data_Nascimento,
-                         String telefone, String email, EnderecosEntity endereco,
+                         String telefone, String email, String senha, Role role, EnderecosEntity endereco,
                          LocalDateTime data_Atualizacao) {
         setCpf(cpf);
         setNome(nome);
@@ -50,6 +62,8 @@ public class PessoasEntity {
         setData_Nascimento(data_Nascimento);
         setTelefone(telefone);
         setEmail(email);
+        setSenha(senha);
+        setRole(role);
         setEndereco(endereco);
         setData_Cadastro(LocalDateTime.now());
         setData_Atualizacao(data_Atualizacao);
@@ -95,6 +109,20 @@ public class PessoasEntity {
             throw new IllegalArgumentException("Email inválido");
         }
         this.email = email;
+    }
+
+    public void setSenha(String senha) {
+        if (senha == null || senha.trim().isEmpty() || senha.length() < 6) {
+            throw new IllegalArgumentException("Senha inválida");
+        }
+        this.senha = senha;
+    }
+
+    public void setRole(Role role) {
+        if (role == null) {
+            throw new IllegalArgumentException("Role inválida");
+        }
+        this.role = role;
     }
 
     public void setEndereco(EnderecosEntity endereco) {
@@ -146,6 +174,14 @@ public class PessoasEntity {
         return email;
     }
 
+    public String getSenha() {
+        return senha;
+    }
+
+    public Role getRole() {
+        return role;
+    }
+
     public EnderecosEntity getEndereco() {
         return endereco;
     }
@@ -156,5 +192,25 @@ public class PessoasEntity {
 
     public LocalDateTime getData_Atualizacao() {
         return data_Atualizacao;
+    }
+
+    @Override
+    public String getUsername() {
+        return cpf;
+    }
+
+    @Override
+    public String getPassword() {
+        return senha;
+    }
+
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return ativo;
     }
 }

@@ -102,6 +102,7 @@ Resposta (`200 OK`):
     "cidade": "São Paulo",
     "estado": "SP"
   },
+  "senha": "senha123",
   "cargo": "Instrutora"
 }
 ```
@@ -125,11 +126,14 @@ curl -X POST http://localhost:8080/funcionarios \
       "cidade": "São Paulo",
       "estado": "SP"
     },
+    "senha": "senha123",
     "cargo": "Instrutora"
   }'
 ```
 
-Resposta esperada: `201 Created`. Se o CPF já existir, retorna `409 Conflict`.
+`senha` é obrigatória e precisa ter no mínimo 6 caracteres. O `role` não é informado no corpo — todo funcionário criado por esse endpoint recebe `Role.ADMIN` automaticamente, fixado no `FuncionarioService`.
+
+Resposta esperada: `201 Created`. CPF, telefone ou email já cadastrados, ou senha inválida (menos de 6 caracteres), retornam `409 Conflict` (o controller trata qualquer `IllegalArgumentException` de validação como conflito, não como `400`).
 
 > Sujeito a rate limiting: no máximo 5 requisições por minuto por IP (veja seção abaixo).
 

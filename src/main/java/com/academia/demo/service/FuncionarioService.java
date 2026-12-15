@@ -6,10 +6,12 @@ import com.academia.demo.DTOS.funcionários.FuncionarioDto;
 import com.academia.demo.DTOS.funcionários.PatchFuncionarios;
 import com.academia.demo.data.EnderecosEntity;
 import com.academia.demo.data.FuncionarioEntity;
+import com.academia.demo.data.Role;
 import com.academia.demo.repository.FuncionárioRepository;
 import com.academia.demo.utils.PessoasUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.Set;
@@ -23,10 +25,15 @@ public class FuncionarioService {
 
     private final FuncionárioRepository funcionarioRepository;
     private final EnderecosService endServ;
+    private final PasswordEncoder passwordEncoder;
 
-    public FuncionarioService(FuncionárioRepository funcionarioRepository, EnderecosService endServ) {
+    public FuncionarioService(FuncionárioRepository funcionarioRepository,
+                              EnderecosService endServ,
+                              PasswordEncoder passwordEncoder)
+    {
         this.funcionarioRepository = funcionarioRepository;
         this.endServ = endServ;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public String criar(CriarFuncionario dto){
@@ -44,6 +51,8 @@ public class FuncionarioService {
                 java.time.LocalDate.parse(dto.data_Nascimento()),
                 dto.telefone(),
                 dto.email(),
+                passwordEncoder.encode(dto.senha()),
+                Role.ADMIN,
                 endereco,
                 java.time.LocalDateTime.now(),
                 dto.cargo(),

@@ -43,6 +43,7 @@ class FuncionarioControllerRateLimitTest {
                 "12345678900", "Maria", true, "1990-01-01",
                 "11999999999", "maria@email.com",
                 new EnderecosDtos("00000000", "Rua X", "10", "", "Centro", "Cidade", "SP"),
+                "senha123",
                 "Analista"
         ));
 
@@ -64,7 +65,7 @@ class FuncionarioControllerRateLimitTest {
         when(funcionarioService.modificar(any(), any())).thenReturn("ok");
 
         String json = objectMapper.writeValueAsString(new PatchFuncionarios(
-                null, "Maria Atualizada", null, null, null, null, null
+                null, "Maria Atualizada", null, null, null, null, null, null
         ));
 
         for (int i = 0; i < 5; i++) {

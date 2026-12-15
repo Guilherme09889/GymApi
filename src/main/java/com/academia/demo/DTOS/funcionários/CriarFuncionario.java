@@ -10,6 +10,7 @@ public record CriarFuncionario(
         String telefone,
         String email,
         EnderecosDtos endereco,
+        String senha,
         String cargo
 ) {
 }

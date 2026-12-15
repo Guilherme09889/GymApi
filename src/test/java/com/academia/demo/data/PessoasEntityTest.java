@@ -192,6 +192,50 @@ class PessoasEntityTest {
         assertThrows(IllegalArgumentException.class, () -> pessoa.setEmail(emailLongo));
     }
 
+    //senha
+
+    @Test
+    @DisplayName("Deve aceitar senha válida")
+    void deveAceitarSenhaValida() {
+        PessoasEntity pessoa = novaPessoa();
+        pessoa.setSenha("senha123");
+        assertEquals("senha123", pessoa.getSenha());
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = {"", "   ", "123"})
+    @DisplayName("Deve rejeitar senha nula, vazia, em branco ou menor que 6 caracteres")
+    void deveRejeitarSenhaInvalida(String senhaInvalida) {
+        PessoasEntity pessoa = novaPessoa();
+        assertThrows(IllegalArgumentException.class, () -> pessoa.setSenha(senhaInvalida));
+    }
+
+    @Test
+    @DisplayName("Deve aceitar senha no limite mínimo de 6 caracteres")
+    void deveAceitarSenhaNoLimiteMinimo() {
+        PessoasEntity pessoa = novaPessoa();
+        pessoa.setSenha("123456");
+        assertEquals("123456", pessoa.getSenha());
+    }
+
+    //role
+
+    @Test
+    @DisplayName("Deve aceitar role válida")
+    void deveAceitarRoleValida() {
+        PessoasEntity pessoa = novaPessoa();
+        pessoa.setRole(Role.ADMIN);
+        assertEquals(Role.ADMIN, pessoa.getRole());
+    }
+
+    @Test
+    @DisplayName("Deve rejeitar role nula")
+    void deveRejeitarRoleNula() {
+        PessoasEntity pessoa = novaPessoa();
+        assertThrows(IllegalArgumentException.class, () -> pessoa.setRole(null));
+    }
+
     //endereco
 
     @Test
@@ -273,7 +317,7 @@ class PessoasEntityTest {
 
         PessoasEntity pessoa = new PessoasEntity(
                 "12345678901", "Maria da Silva", true, dataNascimento,
-                "11999999999", "maria.silva@exemplo.com", endereco, null);
+                "11999999999", "maria.silva@exemplo.com", "senha123", Role.ADMIN, endereco, null);
 
         assertEquals("12345678901", pessoa.getCpf());
         assertEquals("Maria da Silva", pessoa.getNome());
@@ -281,6 +325,8 @@ class PessoasEntityTest {
         assertEquals(dataNascimento, pessoa.getData_Nascimento());
         assertEquals("11999999999", pessoa.getTelefone());
         assertEquals("maria.silva@exemplo.com", pessoa.getEmail());
+        assertEquals("senha123", pessoa.getSenha());
+        assertEquals(Role.ADMIN, pessoa.getRole());
         assertEquals(endereco, pessoa.getEndereco());
         assertNotNull(pessoa.getData_Cadastro());
         assertNull(pessoa.getData_Atualizacao());
@@ -294,7 +340,7 @@ class PessoasEntityTest {
 
         assertThrows(IllegalArgumentException.class, () -> new PessoasEntity(
                 "cpf-invalido", "Maria da Silva", true, dataNascimento,
-                "11999999999", "maria.silva@exemplo.com", endereco, null));
+                "11999999999", "maria.silva@exemplo.com", "senha123", Role.ADMIN, endereco, null));
     }
 
     @Test
@@ -304,6 +350,6 @@ class PessoasEntityTest {
 
         assertThrows(IllegalArgumentException.class, () -> new PessoasEntity(
                 "12345678901", "Maria da Silva", true, dataNascimento,
-                "11999999999", "maria.silva@exemplo.com", null, null));
+                "11999999999", "maria.silva@exemplo.com", "senha123", Role.ADMIN, null, null));
     }
 }

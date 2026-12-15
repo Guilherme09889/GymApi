@@ -7,11 +7,12 @@ public record PatchFuncionarios(
         String data_Nascimento,
         String telefone,
         String email,
+        String senha,
         String cargo
 ){
     public boolean isEmpty() {
         return cpf == null && nome == null && ativo == null
                 && data_Nascimento == null && telefone == null
-                && email == null && cargo == null;
+                && email == null && senha == null && cargo == null;
     }
 }

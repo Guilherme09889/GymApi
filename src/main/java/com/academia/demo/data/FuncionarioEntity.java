@@ -17,10 +17,10 @@ public class FuncionarioEntity extends PessoasEntity{
     private String cargo;
 
     public FuncionarioEntity(String cpf, String nome, boolean ativo, LocalDate data_Nascimento,
-                             String telefone, String email, EnderecosEntity endereco,
+                             String telefone, String email,String senha, Role role, EnderecosEntity endereco,
                              LocalDateTime data_Atualizacao, String cargo, Integer numeroSequencial)
     {
-        super(cpf, nome, ativo, data_Nascimento, telefone, email, endereco, data_Atualizacao);
+        super(cpf, nome, ativo, data_Nascimento, telefone, email, senha, role, endereco, data_Atualizacao);
         setCargo(cargo);
         setMatricula(numeroSequencial);
     }
