@@ -17,3 +17,11 @@ spring:
     web:
       pageable:
         max-page-size: 100
+
+# Chave usada pelo SecurityConfig (jwtEncoder/jwtDecoder) pra assinar e validar o
+# JWT. Precisa estar definida como variável de ambiente JWT_SECRET antes de subir
+# a aplicação, senão o placeholder não resolve e a aplicação não sobe. Ver README.
+api:
+  security:
+    token:
+      secret: ${JWT_SECRET}

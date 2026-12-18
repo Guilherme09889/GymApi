@@ -173,6 +173,31 @@ Não precisa de corpo. Resposta esperada: `200 OK`. `id` inexistente retorna `40
 
 > Sujeito a rate limiting: no máximo 5 requisições por minuto por IP.
 
+## Variáveis de ambiente
+
+O segredo usado para assinar o token JWT (`api.security.token.secret` no `application.yaml`) é lido da variável de ambiente `JWT_SECRET`. Se ela não existir, a aplicação não sobe (erro de placeholder não resolvido) — não há valor padrão.
+
+Para definir no terminal Linux apenas para a sessão atual (vale enquanto esse terminal estiver aberto):
+
+```bash
+export JWT_SECRET="sua-chave-secreta-aqui"
+```
+
+Para tornar permanente (disponível em novos terminais), adicione a linha ao arquivo de configuração do seu shell e recarregue:
+
+```bash
+echo 'export JWT_SECRET="sua-chave-secreta-aqui"' >> ~/.bashrc
+source ~/.bashrc
+```
+
+> Se você usa `zsh` em vez de `bash`, troque `~/.bashrc` por `~/.zshrc`.
+
+Para conferir se a variável foi definida corretamente:
+
+```bash
+echo $JWT_SECRET
+```
+
 ## Rate limiting
 
 As rotas de `/funcionarios/**` são protegidas por um interceptor (`RateLimitingInterceptor`) baseado em [Bucket4j](https://github.com/bucket4j/bucket4j), com um balde (bucket) por combinação de IP + método HTTP:
