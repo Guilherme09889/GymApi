@@ -11,6 +11,7 @@ import com.academia.demo.repository.FuncionárioRepository;
 import com.academia.demo.utils.PessoasUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -65,6 +66,9 @@ public class FuncionarioService {
 
     }
 
+    // Roda antes do método: só libera se for o próprio id logado, ou se o alvo não
+    // for ADMIN. A role ADMIN exigida pra chegar aqui já vem do SecurityConfig.
+    @PreAuthorize("@funcionarioAuthorization.podeAlterar(#id, authentication)")
     public String modificar(Integer id, PatchFuncionarios dto){
 
         if (dto.isEmpty()) {
@@ -111,6 +115,7 @@ public class FuncionarioService {
 
     }
 
+    @PreAuthorize("@funcionarioAuthorization.podeExcluir(#id, authentication)")
     public String excluir(Integer id){
 
         FuncionarioEntity funcionario = funcionarioRepository.findById(id)
